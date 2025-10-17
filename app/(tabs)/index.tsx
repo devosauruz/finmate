@@ -1,98 +1,88 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+	return (
+		<SafeAreaView style={styles.container} edges={['top']}>
+			<LinearGradient
+				colors={['#a0e7e5', '#b9fbc0']}
+				start={{ x: 0, y: 0 }}
+				end={{ x: 1, y: 1 }}
+				style={styles.header}
+			>
+				<Text style={styles.time}>08:24</Text>
+				<Text style={styles.subtle}>Total balance</Text>
+				<Text style={styles.value}>$8,420.35</Text>
+			</LinearGradient>
+			<ScrollView
+				contentContainerStyle={styles.content}
+				showsVerticalScrollIndicator={false}
+			>
+				<View style={styles.card}>
+					<Text style={styles.cardTitle}>Quick tips</Text>
+					<Text style={styles.cardText}>
+						Keep daily logs. Small habits lead to big wins.
+					</Text>
+				</View>
+				<View style={styles.card}>
+					<Text style={styles.cardTitle}>Recent activity</Text>
+					<Text style={styles.cardText}>
+						Groceries, Coffee, Transport, Subscriptions…
+					</Text>
+				</View>
+			</ScrollView>
+		</SafeAreaView>
+	)
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+	container: { flex: 1, backgroundColor: '#fdfdfd' },
+	header: {
+		margin: 16,
+		marginTop: 24,
+		borderRadius: 24,
+		padding: 18,
+		...Platform.select({
+			ios: {
+				shadowColor: '#000',
+				shadowOpacity: 0.06,
+				shadowRadius: 10,
+				shadowOffset: { width: 0, height: 6 },
+			},
+			android: { elevation: 6 },
+		}),
+	},
+	time: { fontSize: 12, color: '#0f766e', opacity: 0.9, fontWeight: '700' },
+	subtle: {
+		marginTop: 10,
+		fontSize: 13,
+		color: '#0f766e',
+		opacity: 0.8,
+		fontWeight: '600',
+	},
+	value: { marginTop: 2, fontSize: 28, color: '#0f766e', fontWeight: '700' },
+	content: { paddingHorizontal: 16, paddingBottom: 120, gap: 14 },
+	card: {
+		backgroundColor: '#fff',
+		borderRadius: 24,
+		padding: 16,
+		...Platform.select({
+			ios: {
+				shadowColor: '#000',
+				shadowOpacity: 0.04,
+				shadowRadius: 10,
+				shadowOffset: { width: 0, height: 6 },
+			},
+			android: { elevation: 4 },
+		}),
+	},
+	cardTitle: {
+		fontSize: 16,
+		color: '#0f172a',
+		fontWeight: '700',
+		marginBottom: 6,
+	},
+	cardText: { fontSize: 14, color: '#334155', fontWeight: '600', opacity: 0.8 },
+})
