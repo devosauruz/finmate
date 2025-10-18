@@ -1,88 +1,151 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+	RefreshControl,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import {
+	ChartCard,
+	ChartHeader,
+	Header,
+	QuickActions,
+	SummaryCard,
+	TransactionCard,
+} from '@/components'
+import {
+	CHART_DATA,
+	MOCK_TRANSACTIONS,
+	REFRESH_CONFIG,
+} from '@/constants/mock-data'
 
 export default function HomeScreen() {
+	const insets = useSafeAreaInsets()
+	const [refreshing, setRefreshing] = React.useState(false)
+
+	const onRefresh = React.useCallback(() => {
+		setRefreshing(true)
+		// Simulate API call
+		setTimeout(() => {
+			setRefreshing(false)
+		}, 2000)
+	}, [])
+
 	return (
-		<SafeAreaView style={styles.container} edges={['top']}>
-			<LinearGradient
-				colors={['#a0e7e5', '#b9fbc0']}
-				start={{ x: 0, y: 0 }}
-				end={{ x: 1, y: 1 }}
-				style={styles.header}
-			>
-				<Text style={styles.time}>08:24</Text>
-				<Text style={styles.subtle}>Total balance</Text>
-				<Text style={styles.value}>$8,420.35</Text>
-			</LinearGradient>
+		<View style={[styles.container, { paddingTop: insets.top }]}>
+			<Header
+				balanceLabel='Harajatlar'
+				balanceAmount='-1,250,000 som'
+				onAvatarPress={() => console.log('Avatar pressed')}
+				onNotificationPress={() => console.log('Notification pressed')}
+			/>
+
 			<ScrollView
-				contentContainerStyle={styles.content}
+				style={styles.content}
 				showsVerticalScrollIndicator={false}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={onRefresh}
+						{...REFRESH_CONFIG}
+					/>
+				}
 			>
-				<View style={styles.card}>
-					<Text style={styles.cardTitle}>Quick tips</Text>
-					<Text style={styles.cardText}>
-						Keep daily logs. Small habits lead to big wins.
-					</Text>
-				</View>
-				<View style={styles.card}>
-					<Text style={styles.cardTitle}>Recent activity</Text>
-					<Text style={styles.cardText}>
-						Groceries, Coffee, Transport, Subscriptions…
-					</Text>
-				</View>
+				<ChartSection />
+				<QuickActions />
+				<SummarySection />
+				<TransactionsSection />
 			</ScrollView>
-		</SafeAreaView>
+		</View>
+	)
+}
+
+// Component sections for better organization
+function ChartSection() {
+	return (
+		<View style={styles.chartContainer}>
+			<ChartHeader
+				title='Xarajatlar tendensiyasi'
+				period='7 kun'
+				onPeriodChange={() => console.log('Period changed')}
+			/>
+			<ChartCard
+				title='Xarajatlar tendensiyasi'
+				period='7 kun'
+				data={CHART_DATA.data}
+				labels={CHART_DATA.labels}
+				stats={CHART_DATA.stats}
+				summary={CHART_DATA.summary}
+			/>
+		</View>
+	)
+}
+
+function SummarySection() {
+	return (
+		<View style={styles.summaryContainer}>
+			<SummaryCard
+				title='Bugungi xarajatlar'
+				amount="45,000 so'm"
+				subtext="O'tgan haftadan 12% kamroq"
+				progressPercentage={65}
+				progressText='65% kunlik byudjetdan'
+			/>
+		</View>
+	)
+}
+
+function TransactionsSection() {
+	return (
+		<View style={styles.transactionsContainer}>
+			<Text style={styles.sectionTitle}>So&apos;nggi tranzaksiyalar</Text>
+			{MOCK_TRANSACTIONS.map((transaction, index) => (
+				<TransactionCard
+					key={index}
+					icon={transaction.icon}
+					title={transaction.title}
+					amount={transaction.amount}
+					time={transaction.time}
+					category={transaction.category}
+					onPress={() => console.log('Transaction pressed:', transaction.title)}
+				/>
+			))}
+		</View>
 	)
 }
 
 const styles = StyleSheet.create({
-	container: { flex: 1, backgroundColor: '#fdfdfd' },
-	header: {
-		margin: 16,
-		marginTop: 24,
-		borderRadius: 24,
-		padding: 18,
-		...Platform.select({
-			ios: {
-				shadowColor: '#000',
-				shadowOpacity: 0.06,
-				shadowRadius: 10,
-				shadowOffset: { width: 0, height: 6 },
-			},
-			android: { elevation: 6 },
-		}),
+	// Layout styles
+	container: {
+		flex: 1,
+		backgroundColor: '#FFFFFF',
 	},
-	time: { fontSize: 12, color: '#0f766e', opacity: 0.9, fontWeight: '700' },
-	subtle: {
-		marginTop: 10,
-		fontSize: 13,
-		color: '#0f766e',
-		opacity: 0.8,
-		fontWeight: '600',
+	content: {
+		flex: 1,
+		paddingHorizontal: 16,
 	},
-	value: { marginTop: 2, fontSize: 28, color: '#0f766e', fontWeight: '700' },
-	content: { paddingHorizontal: 16, paddingBottom: 120, gap: 14 },
-	card: {
-		backgroundColor: '#fff',
-		borderRadius: 24,
-		padding: 16,
-		...Platform.select({
-			ios: {
-				shadowColor: '#000',
-				shadowOpacity: 0.04,
-				shadowRadius: 10,
-				shadowOffset: { width: 0, height: 6 },
-			},
-			android: { elevation: 4 },
-		}),
+
+	// Section styles
+	chartContainer: {
+		marginTop: 16,
+		marginBottom: 8,
 	},
-	cardTitle: {
+	summaryContainer: {
+		marginTop: 20,
+	},
+	transactionsContainer: {
+		marginTop: 20,
+		marginBottom: 100,
+	},
+
+	// Typography styles
+	sectionTitle: {
 		fontSize: 16,
-		color: '#0f172a',
 		fontWeight: '700',
-		marginBottom: 6,
+		color: '#0F172A',
+		marginBottom: 12,
 	},
-	cardText: { fontSize: 14, color: '#334155', fontWeight: '600', opacity: 0.8 },
 })
