@@ -27,6 +27,7 @@ interface QuickAction {
 	title: string
 	icon: string
 	color: string
+	gradient: string[]
 	action: () => void
 }
 
@@ -38,12 +39,19 @@ export default function AIChatScreen() {
 	const [inputText, setInputText] = useState('')
 	const [isTyping, setIsTyping] = useState(false)
 
+	const clearChat = () => {
+		setMessages([])
+		setShowWelcome(true)
+		setInputText('')
+	}
+
 	const quickActions: QuickAction[] = [
 		{
 			id: '1',
 			title: 'Xarajat tahlili',
 			icon: 'analytics',
-			color: '#FEF3C7',
+			color: '#F59E0B',
+			gradient: ['#FEF3C7', '#FDE68A'],
 			action: () =>
 				handleQuickAction(
 					"Xarajatlarimni tahlil qiling va qanday tejash mumkinligini ko'rsating"
@@ -53,15 +61,17 @@ export default function AIChatScreen() {
 			id: '2',
 			title: 'Byudjet yaratish',
 			icon: 'calculator',
-			color: '#DBEAFE',
+			color: '#0F172A',
+			gradient: ['#F1F5F9', '#E2E8F0'],
 			action: () =>
 				handleQuickAction('Menga oylik byudjet yaratishda yordam bering'),
 		},
 		{
 			id: '3',
-			title: 'Investitsiya tavsiyasi',
+			title: 'Investitsiya',
 			icon: 'trending-up',
-			color: '#D1FAE5',
+			color: '#059669',
+			gradient: ['#D1FAE5', '#A7F3D0'],
 			action: () =>
 				handleQuickAction(
 					'Investitsiya qilish uchun eng yaxshi variantlarni tavsiya qiling'
@@ -71,7 +81,8 @@ export default function AIChatScreen() {
 			id: '4',
 			title: 'Moliyaviy hisobot',
 			icon: 'document-text',
-			color: '#FCE7F3',
+			color: '#7C3AED',
+			gradient: ['#F3E8FF', '#E9D5FF'],
 			action: () =>
 				handleQuickAction(
 					'Mening moliyaviy holatim haqida batafsil hisobot tayyorlang'
@@ -84,6 +95,40 @@ export default function AIChatScreen() {
 		setShowWelcome(false)
 	}
 
+	const getAIResponse = (userMessage: string): string => {
+		const message = userMessage.toLowerCase()
+
+		// Xarajat tahlili
+		if (message.includes('xarajat') || message.includes('tahlil')) {
+			return "Xarajatlaringizni tahlil qilish uchun quyidagi maslahatlarni beraman:\n\n• Oylik xarajatlaringizni kategoriyalarga bo'ling (oziq-ovqat, transport, kiyim-kechak)\n• Eng katta xarajat manbalarini aniqlang\n• Tejash imkoniyatlarini qidiring\n• Byudjet yarating va unga amal qiling\n\nQaysi kategoriyada ko'proq xarajat qilayapsiz?"
+		}
+
+		// Byudjet yaratish
+		if (message.includes('byudjet') || message.includes('budget')) {
+			return "Byudjet yaratish uchun 50/30/20 qoidasini qo'llang:\n\n• 50% - asosiy ehtiyojlar (uy, oziq-ovqat, transport)\n• 30% - xohishlar (dam olish, kiyim-kechak)\n• 20% - jamg'arish va qarzlar\n\nOylik daromadingizni kiriting, men sizga batafsil byudjet tayyorlayman."
+		}
+
+		// Investitsiya
+		if (message.includes('investitsiya') || message.includes('investment')) {
+			return "Investitsiya qilish uchun quyidagi variantlarni tavsiya qilaman:\n\n• Bank depozitlari (xavfsiz, kam daromad)\n• Davlat obligatsiyalari (o'rtacha xavf)\n• Aksiyalar (yuqori xavf, yuqori daromad)\n• Kriptovalyutalar (juda yuqori xavf)\n\nQancha mablag' va qancha muddatga investitsiya qilmoqchisiz?"
+		}
+
+		// Moliyaviy hisobot
+		if (message.includes('hisobot') || message.includes('report')) {
+			return "Moliyaviy hisobot tayyorlash uchun quyidagi ma'lumotlar kerak:\n\n• Oylik daromad\n• Barcha xarajatlar\n• Qarzlar va majburiyatlar\n• Jamg'armalar\n• Investitsiyalar\n\nBu ma'lumotlarni bering, men batafsil tahlil qilaman."
+		}
+
+		// Umumiy javoblar
+		const generalResponses = [
+			"Bu masala bo'yicha sizga yordam berishim mumkin. Batafsilroq ma'lumot bering.",
+			"Moliyaviy masalalar bo'yicha professional tavsiyalar beraman. Savolingizni aniqroq qilib yozing.",
+			"Sizning moliyaviy holatingizni tahlil qilish uchun qo'shimcha ma'lumot kerak.",
+			'Bu mavzuda sizga foydali maslahatlar beraman. Qaysi sohada yordam kerak?',
+		]
+
+		return generalResponses[Math.floor(Math.random() * generalResponses.length)]
+	}
+
 	const sendMessage = () => {
 		if (inputText.trim()) {
 			// Hide welcome screen when user sends first message
@@ -91,9 +136,10 @@ export default function AIChatScreen() {
 				setShowWelcome(false)
 			}
 
+			const userMessage = inputText.trim()
 			const newMessage: Message = {
 				id: Date.now().toString(),
-				text: inputText.trim(),
+				text: userMessage,
 				isUser: true,
 				timestamp: new Date(),
 			}
@@ -106,20 +152,12 @@ export default function AIChatScreen() {
 				flatListRef.current?.scrollToEnd({ animated: true })
 			}, 100)
 
-			// Simulate AI response
+			// Generate AI response
 			setTimeout(() => {
-				const responses = [
-					"Bu savolni tahlil qilaman. Moliyaviy masalalar bo'yicha tavsiyalar beraman.",
-					'Xarajatlaringizni optimallashtirish uchun bir necha takliflarim bor.',
-					"Bu masala bo'yicha batafsil ma'lumot beraman.",
-					"Sizning moliyaviy holatingizni ko'rib chiqib, eng yaxshi yechimni taklif qilaman.",
-				]
-				const randomResponse =
-					responses[Math.floor(Math.random() * responses.length)]
-
+				const aiResponseText = getAIResponse(userMessage)
 				const aiResponse: Message = {
 					id: (Date.now() + 1).toString(),
-					text: randomResponse,
+					text: aiResponseText,
 					isUser: false,
 					timestamp: new Date(),
 				}
@@ -130,7 +168,7 @@ export default function AIChatScreen() {
 				setTimeout(() => {
 					flatListRef.current?.scrollToEnd({ animated: true })
 				}, 100)
-			}, 1500)
+			}, 1200)
 		}
 	}
 
@@ -154,7 +192,7 @@ export default function AIChatScreen() {
 			) : (
 				<View style={styles.aiMessageWrapper}>
 					<View style={styles.aiAvatar}>
-						<Ionicons name='sparkles' size={16} color='#6366F1' />
+						<Ionicons name='sparkles' size={14} color='#0F172A' />
 					</View>
 					<View style={styles.aiBubble}>
 						<Text style={styles.aiText}>{item.text}</Text>
@@ -174,7 +212,7 @@ export default function AIChatScreen() {
 		<View style={styles.messageContainer}>
 			<View style={styles.aiMessageWrapper}>
 				<View style={styles.aiAvatar}>
-					<Ionicons name='sparkles' size={16} color='#6366F1' />
+					<Ionicons name='sparkles' size={14} color='#0F172A' />
 				</View>
 				<View style={styles.typingBubble}>
 					<View style={styles.typingDots}>
@@ -189,34 +227,54 @@ export default function AIChatScreen() {
 
 	const renderWelcomeScreen = () => (
 		<ScrollView
-			style={styles.welcomeContainer}
+			style={styles.welcomeScrollView}
 			contentContainerStyle={styles.welcomeContent}
+			showsVerticalScrollIndicator={false}
 		>
 			<View style={styles.welcomeHeader}>
+				<View style={styles.welcomeIconContainer}>
+					<Ionicons name='sparkles' size={28} color='#0F172A' />
+				</View>
 				<Text style={styles.welcomeTitle}>Script ga xush kelibsiz</Text>
 				<Text style={styles.welcomeSubtitle}>
-					Vazifani yozing va Chat qolgan ishlarni bajaradi. Qayerdan boshlashni
-					bilmayapsizmi?
+					Vazifani yozing va Chat qolgan ishlarni bajaradi.{'\n'}
+					Qayerdan boshlashni bilmayapsizmi?
 				</Text>
 			</View>
 
 			<View style={styles.quickActionsGrid}>
-				{quickActions.map(action => (
+				{quickActions.map((action, index) => (
 					<TouchableOpacity
 						key={action.id}
 						style={[
 							styles.quickActionButton,
-							{ backgroundColor: action.color },
+							{ backgroundColor: action.gradient[0] },
 						]}
 						onPress={action.action}
+						activeOpacity={0.7}
 					>
 						<View style={styles.quickActionContent}>
-							<Ionicons name={action.icon as any} size={24} color='#374151' />
+							<View
+								style={[
+									styles.quickActionIcon,
+									{ backgroundColor: action.color },
+								]}
+							>
+								<Ionicons name={action.icon as any} size={18} color='#FFFFFF' />
+							</View>
 							<Text style={styles.quickActionText}>{action.title}</Text>
-							<Ionicons name='add' size={16} color='#6B7280' />
+							<View style={styles.quickActionAdd}>
+								<Ionicons name='add' size={12} color='#64748B' />
+							</View>
 						</View>
 					</TouchableOpacity>
 				))}
+			</View>
+
+			<View style={styles.welcomeFooter}>
+				<Text style={styles.welcomeFooterText}>
+					Yoki quyidagi maydonda savolingizni yozing
+				</Text>
 			</View>
 		</ScrollView>
 	)
@@ -225,17 +283,25 @@ export default function AIChatScreen() {
 		<View style={[styles.container, { paddingTop: insets.top }]}>
 			<Header
 				balanceLabel='AI Yordamchi'
-				balanceAmount=''
-				onAvatarPress={() => console.log('Avatar pressed')}
+				balanceAmount='Script'
+				onAvatarPress={clearChat}
 				onNotificationPress={() => console.log('Notification pressed')}
 			/>
 
 			{showWelcome ? (
-				renderWelcomeScreen()
+				<View
+					style={[
+						styles.welcomeContainer,
+						{ paddingBottom: insets.bottom + 120 }, // Input area uchun joy
+					]}
+				>
+					{renderWelcomeScreen()}
+				</View>
 			) : (
 				<KeyboardAvoidingView
 					style={styles.chatContainer}
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+					keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
 				>
 					{/* Chat Messages */}
 					<FlatList
@@ -244,60 +310,107 @@ export default function AIChatScreen() {
 						renderItem={renderMessage}
 						keyExtractor={item => item.id}
 						style={styles.messagesList}
-						contentContainerStyle={styles.messagesContent}
+						contentContainerStyle={[
+							styles.messagesContent,
+							{ paddingBottom: insets.bottom + 120 }, // Input area uchun joy
+						]}
 						showsVerticalScrollIndicator={false}
 						ListFooterComponent={isTyping ? renderTypingIndicator : null}
 					/>
 				</KeyboardAvoidingView>
 			)}
 
-			{/* Input Area */}
-			<View style={styles.inputContainer}>
+			{/* Input Area - Fixed at bottom above tab bar */}
+			<View
+				style={[
+					styles.inputContainer,
+					{
+						paddingBottom: Math.max(insets.bottom, 16) + 8,
+						transform: [{ translateY: -80 }], // Bottom navigation ustiga ko'tarish
+					},
+				]}
+			>
 				<View style={styles.inputWrapper}>
-					<TextInput
-						style={styles.textInput}
-						value={inputText}
-						onChangeText={setInputText}
-						placeholder="Eng so'nggi..."
-						placeholderTextColor='#9CA3AF'
-						multiline
-						maxLength={3000}
-						returnKeyType='send'
-						onSubmitEditing={() => sendMessage()}
-					/>
-					<TouchableOpacity
-						style={[
-							styles.sendButton,
-							!inputText.trim() && styles.sendButtonDisabled,
-						]}
-						onPress={sendMessage}
-						disabled={!inputText.trim() || isTyping}
-					>
-						<Ionicons
-							name='send'
-							size={18}
-							color={inputText.trim() ? '#FFFFFF' : '#9CA3AF'}
+					<View style={styles.inputField}>
+						<TextInput
+							style={styles.textInput}
+							value={inputText}
+							onChangeText={setInputText}
+							placeholder="Eng so'nggi..."
+							placeholderTextColor='#94A3B8'
+							multiline
+							maxLength={3000}
+							returnKeyType='send'
+							onSubmitEditing={() => sendMessage()}
+							blurOnSubmit={false}
 						/>
-					</TouchableOpacity>
+						<TouchableOpacity
+							style={[
+								styles.sendButton,
+								!inputText.trim() && styles.sendButtonDisabled,
+							]}
+							onPress={sendMessage}
+							disabled={!inputText.trim() || isTyping}
+							activeOpacity={0.8}
+						>
+							<Ionicons
+								name='send'
+								size={16}
+								color={inputText.trim() ? '#FFFFFF' : '#94A3B8'}
+							/>
+						</TouchableOpacity>
+					</View>
 				</View>
 
 				{/* Bottom Options */}
 				<View style={styles.bottomOptions}>
-					<TouchableOpacity style={styles.bottomOption}>
-						<Ionicons name='attach' size={16} color='#6B7280' />
-						<Text style={styles.bottomOptionText}>Biriktirish</Text>
-					</TouchableOpacity>
-					<TouchableOpacity style={styles.bottomOption}>
-						<Ionicons name='mic' size={16} color='#6B7280' />
-						<Text style={styles.bottomOptionText}>Ovozli xabar</Text>
-					</TouchableOpacity>
-					<TouchableOpacity style={styles.bottomOption}>
-						<Ionicons name='folder-open' size={16} color='#6B7280' />
-						<Text style={styles.bottomOptionText}>
-							Promptlarni ko&apos;rish
+					<View style={styles.bottomOptionsLeft}>
+						<TouchableOpacity
+							style={styles.bottomOption}
+							activeOpacity={0.7}
+							onPress={() => {
+								// TODO: Implement file attachment
+								console.log('Attach file')
+							}}
+						>
+							<Ionicons name='attach' size={14} color='#64748B' />
+							<Text style={styles.bottomOptionText}>Biriktirish</Text>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.bottomOption}
+							activeOpacity={0.7}
+							onPress={() => {
+								// TODO: Implement voice message
+								console.log('Voice message')
+							}}
+						>
+							<Ionicons name='mic' size={14} color='#64748B' />
+							<Text style={styles.bottomOptionText}>Ovozli xabar</Text>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.bottomOption}
+							activeOpacity={0.7}
+							onPress={() => {
+								// Show quick actions again
+								setShowWelcome(true)
+							}}
+						>
+							<Ionicons name='folder-open' size={14} color='#64748B' />
+							<Text style={styles.bottomOptionText}>
+								Promptlarni ko&apos;rish
+							</Text>
+						</TouchableOpacity>
+					</View>
+					<View style={styles.characterCountContainer}>
+						<Text
+							style={[
+								styles.characterCount,
+								inputText.length > 2500 && styles.characterCountWarning,
+							]}
+						>
+							{inputText.length}/3,000
 						</Text>
-					</TouchableOpacity>
-					<Text style={styles.characterCount}>{inputText.length}/3,000</Text>
+					</View>
 				</View>
 			</View>
 		</View>
@@ -305,7 +418,7 @@ export default function AIChatScreen() {
 }
 
 const styles = StyleSheet.create({
-	// Layout styles
+	// Layout styles - shadcn/ui inspired
 	container: {
 		flex: 1,
 		backgroundColor: '#FFFFFF',
@@ -317,69 +430,120 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	messagesContent: {
-		paddingHorizontal: 20,
-		paddingVertical: 16,
+		paddingHorizontal: 16,
+		paddingVertical: 20,
 		paddingBottom: 8,
 	},
 
-	// Welcome screen styles
+	// Welcome screen styles - shadcn/ui design system
 	welcomeContainer: {
+		flex: 1,
+		backgroundColor: '#FFFFFF',
+	},
+	welcomeScrollView: {
 		flex: 1,
 		backgroundColor: '#FFFFFF',
 	},
 	welcomeContent: {
 		flexGrow: 1,
-		paddingHorizontal: 24,
+		paddingHorizontal: 20,
 		paddingVertical: 32,
 	},
 	welcomeHeader: {
 		alignItems: 'center',
 		marginBottom: 48,
 	},
+	welcomeIconContainer: {
+		width: 56,
+		height: 56,
+		borderRadius: 12,
+		backgroundColor: '#F8FAFC',
+		alignItems: 'center',
+		justifyContent: 'center',
+		marginBottom: 20,
+		borderWidth: 1,
+		borderColor: '#E2E8F0',
+		shadowColor: '#000000',
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.05,
+		shadowRadius: 2,
+		elevation: 1,
+	},
 	welcomeTitle: {
-		fontSize: 32,
+		fontSize: 24,
 		fontWeight: '700',
-		color: '#111827',
+		color: '#0F172A',
 		marginBottom: 12,
 		textAlign: 'center',
+		letterSpacing: -0.025,
 	},
 	welcomeSubtitle: {
-		fontSize: 16,
-		color: '#6B7280',
+		fontSize: 15,
+		color: '#64748B',
 		textAlign: 'center',
-		lineHeight: 24,
+		lineHeight: 22,
+		fontWeight: '400',
 	},
 	quickActionsGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		justifyContent: 'space-between',
-		gap: 16,
+		gap: 12,
+		marginBottom: 32,
 	},
 	quickActionButton: {
 		width: '48%',
-		height: 120,
-		borderRadius: 16,
+		height: 112,
+		borderRadius: 12,
 		padding: 16,
 		shadowColor: '#000000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.1,
-		shadowRadius: 8,
-		elevation: 3,
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.05,
+		shadowRadius: 2,
+		elevation: 1,
+		borderWidth: 1,
+		borderColor: '#E2E8F0',
 	},
 	quickActionContent: {
 		flex: 1,
 		justifyContent: 'space-between',
 	},
+	quickActionIcon: {
+		width: 32,
+		height: 32,
+		borderRadius: 8,
+		alignItems: 'center',
+		justifyContent: 'center',
+		marginBottom: 8,
+	},
 	quickActionText: {
-		fontSize: 16,
+		fontSize: 14,
 		fontWeight: '600',
-		color: '#374151',
-		marginTop: 8,
+		color: '#0F172A',
+		lineHeight: 20,
+	},
+	quickActionAdd: {
+		alignSelf: 'flex-end',
+		width: 20,
+		height: 20,
+		borderRadius: 10,
+		backgroundColor: '#F1F5F9',
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	welcomeFooter: {
+		alignItems: 'center',
+		paddingTop: 16,
+	},
+	welcomeFooterText: {
+		fontSize: 13,
+		color: '#64748B',
+		fontWeight: '500',
 	},
 
-	// Message styles
+	// Message styles - shadcn/ui inspired
 	messageContainer: {
-		marginVertical: 6,
+		marginVertical: 4,
 	},
 	userMessage: {
 		alignItems: 'flex-end',
@@ -393,39 +557,39 @@ const styles = StyleSheet.create({
 		maxWidth: '85%',
 	},
 	aiAvatar: {
-		width: 32,
-		height: 32,
-		borderRadius: 16,
-		backgroundColor: '#F0F0FF',
+		width: 28,
+		height: 28,
+		borderRadius: 8,
+		backgroundColor: '#F8FAFC',
 		alignItems: 'center',
 		justifyContent: 'center',
 		marginRight: 8,
 		borderWidth: 1,
-		borderColor: '#E0E7FF',
+		borderColor: '#E2E8F0',
 	},
 
-	// Bubble styles
+	// Bubble styles - shadcn/ui design
 	userBubble: {
-		backgroundColor: '#3B82F6',
-		paddingHorizontal: 16,
-		paddingVertical: 12,
-		borderRadius: 20,
-		borderBottomRightRadius: 6,
+		backgroundColor: '#0F172A',
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 12,
+		borderBottomRightRadius: 4,
 		maxWidth: '85%',
-		shadowColor: '#3B82F6',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.1,
-		shadowRadius: 4,
-		elevation: 2,
+		shadowColor: '#000000',
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.05,
+		shadowRadius: 2,
+		elevation: 1,
 	},
 	aiBubble: {
 		backgroundColor: '#FFFFFF',
-		paddingHorizontal: 16,
-		paddingVertical: 12,
-		borderRadius: 20,
-		borderBottomLeftRadius: 6,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 12,
+		borderBottomLeftRadius: 4,
 		borderWidth: 1,
-		borderColor: '#E5E7EB',
+		borderColor: '#E2E8F0',
 		shadowColor: '#000000',
 		shadowOffset: { width: 0, height: 1 },
 		shadowOpacity: 0.05,
@@ -434,35 +598,35 @@ const styles = StyleSheet.create({
 	},
 	typingBubble: {
 		backgroundColor: '#FFFFFF',
-		paddingHorizontal: 16,
-		paddingVertical: 12,
-		borderRadius: 20,
-		borderBottomLeftRadius: 6,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 12,
+		borderBottomLeftRadius: 4,
 		borderWidth: 1,
-		borderColor: '#E5E7EB',
+		borderColor: '#E2E8F0',
 	},
 
-	// Text styles
+	// Text styles - shadcn/ui typography
 	userText: {
 		color: '#FFFFFF',
-		fontSize: 15,
+		fontSize: 14,
 		lineHeight: 20,
 		fontWeight: '500',
 	},
 	aiText: {
-		color: '#1F2937',
-		fontSize: 15,
+		color: '#0F172A',
+		fontSize: 14,
 		lineHeight: 20,
 		fontWeight: '400',
 	},
 	userTimestamp: {
-		color: '#93C5FD',
+		color: '#94A3B8',
 		fontSize: 11,
 		marginTop: 4,
 		fontWeight: '500',
 	},
 	aiTimestamp: {
-		color: '#9CA3AF',
+		color: '#64748B',
 		fontSize: 11,
 		marginTop: 4,
 		fontWeight: '500',
@@ -490,19 +654,42 @@ const styles = StyleSheet.create({
 		opacity: 1,
 	},
 
-	// Input styles
+	// Input styles - shadcn/ui design
 	inputContainer: {
-		paddingHorizontal: 20,
-		paddingVertical: 16,
+		position: 'absolute',
+		left: 0,
+		right: 0,
+		bottom: 0,
+		paddingHorizontal: 16,
+		paddingTop: 12,
+		paddingBottom: 8,
 		backgroundColor: '#FFFFFF',
 		borderTopWidth: 1,
-		borderTopColor: '#E5E7EB',
+		borderTopColor: '#E2E8F0',
+		shadowColor: '#000000',
+		shadowOffset: { width: 0, height: -2 },
+		shadowOpacity: 0.08,
+		shadowRadius: 8,
+		elevation: 8,
+		zIndex: 1000,
 	},
 	inputWrapper: {
+		backgroundColor: 'transparent',
+		borderRadius: 0,
+		paddingHorizontal: 0,
+		paddingVertical: 0,
+		borderWidth: 0,
+		shadowColor: 'transparent',
+		shadowOffset: { width: 0, height: 0 },
+		shadowOpacity: 0,
+		shadowRadius: 0,
+		elevation: 0,
+	},
+	inputField: {
 		flexDirection: 'row',
 		alignItems: 'flex-end',
 		backgroundColor: '#F8FAFC',
-		borderRadius: 24,
+		borderRadius: 12,
 		paddingHorizontal: 16,
 		paddingVertical: 12,
 		borderWidth: 1,
@@ -510,60 +697,81 @@ const styles = StyleSheet.create({
 		shadowColor: '#000000',
 		shadowOffset: { width: 0, height: 1 },
 		shadowOpacity: 0.05,
-		shadowRadius: 2,
-		elevation: 1,
+		shadowRadius: 3,
+		elevation: 2,
+		minHeight: 48,
 	},
 	textInput: {
 		flex: 1,
 		fontSize: 15,
-		color: '#1F2937',
+		color: '#0F172A',
 		maxHeight: 120,
-		paddingVertical: 4,
+		paddingVertical: 0,
 		fontWeight: '400',
+		lineHeight: 20,
+		textAlignVertical: 'top',
 	},
 	sendButton: {
-		width: 32,
-		height: 32,
-		borderRadius: 16,
-		backgroundColor: '#3B82F6',
+		width: 36,
+		height: 36,
+		borderRadius: 8,
+		backgroundColor: '#0F172A',
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginLeft: 8,
-		shadowColor: '#3B82F6',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.2,
-		shadowRadius: 4,
-		elevation: 2,
+		marginLeft: 12,
+		shadowColor: '#000000',
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.15,
+		shadowRadius: 3,
+		elevation: 3,
 	},
 	sendButtonDisabled: {
-		backgroundColor: '#E5E7EB',
+		backgroundColor: '#E2E8F0',
 		shadowOpacity: 0,
 		elevation: 0,
 	},
 
-	// Bottom options styles
+	// Bottom options styles - shadcn/ui
 	bottomOptions: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		marginTop: 12,
-		paddingHorizontal: 4,
+		paddingHorizontal: 0,
+	},
+	bottomOptionsLeft: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		flex: 1,
 	},
 	bottomOption: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingVertical: 8,
-		paddingHorizontal: 12,
+		paddingHorizontal: 8,
+		marginRight: 12,
+		borderRadius: 6,
+		backgroundColor: 'transparent',
 	},
 	bottomOptionText: {
 		fontSize: 12,
-		color: '#6B7280',
+		color: '#64748B',
 		marginLeft: 4,
 		fontWeight: '500',
 	},
+	characterCountContainer: {
+		backgroundColor: '#F1F5F9',
+		paddingHorizontal: 6,
+		paddingVertical: 2,
+		borderRadius: 4,
+	},
 	characterCount: {
-		fontSize: 12,
-		color: '#9CA3AF',
+		fontSize: 11,
+		color: '#64748B',
 		fontWeight: '500',
+	},
+	characterCountWarning: {
+		color: '#EF4444',
+		fontWeight: '600',
 	},
 })
